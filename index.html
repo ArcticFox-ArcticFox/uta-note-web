@@ -1517,7 +1517,7 @@ body.tour-demo-lyric-btns #lyricsHomeBtn.hidden{ display:block; }
     <div class="px-4 pt-4 pb-3 border-b border-[color:var(--line)] text-center">
       <h1 class="font-serif-jp text-lg font-bold tracking-wide">日文歌練習室</h1>
       <p class="text-xs text-[color:var(--muted)] mt-1">
-        <span class="tabular-nums">V 1.5.4</span>
+        <span class="tabular-nums">V 1.5.5</span>
         <span class="mx-1.5">·</span>
         <span>北極狐、ET、瑪利歐、Takua</span>
       </p>
@@ -6009,12 +6009,12 @@ body.tour-demo-lyric-btns #lyricsHomeBtn.hidden{ display:block; }
       close();
       onPick(text);
     };
-    const open = () => {
+    const open = (query) => {
       if (input.readOnly) {
         close();
         return;
       }
-      items = getOptions(input.value);
+      items = getOptions(query);
       if (!items.length) {
         close();
         return;
@@ -6043,8 +6043,8 @@ body.tour-demo-lyric-btns #lyricsHomeBtn.hidden{ display:block; }
         box.appendChild(d);
       });
     };
-    input.addEventListener("focus", open);
-    input.addEventListener("input", open);
+    input.addEventListener("focus", () => open(""));
+    input.addEventListener("input", () => open(input.value));
     input.addEventListener("blur", close);
     input.addEventListener("keydown", (e) => {
       if (!box) return;
@@ -6266,12 +6266,11 @@ body.tour-demo-lyric-btns #lyricsHomeBtn.hidden{ display:block; }
       const song2 = getWritable();
       if (!song2) return;
       if (!Array.isArray(song2.tags)) song2.tags = [];
-      const category = song2.tags.length ? song2.tags[song2.tags.length - 1].category || "" : "";
-      song2.tags.push({ category, value: "" });
+      song2.tags.push({ category: "", value: "" });
       renderTagFieldList(song2, handlers2);
       notifyChange();
       const rows = document.querySelectorAll("#tagFieldsWrap .tag-row");
-      rows[rows.length - 1]?.querySelector(category ? ".tag-val" : ".tag-cat")?.focus();
+      rows[rows.length - 1]?.querySelector(".tag-cat")?.focus();
     });
     document.querySelector("#deleteSongBtn")?.addEventListener("click", () => {
       const song2 = getSong();
@@ -12877,7 +12876,7 @@ body.tour-demo-lyric-btns #lyricsHomeBtn.hidden{ display:block; }
   }
 
   // js/components/index.js
-  function renderAll({ list, listKey, song: song2, detailFormSong, songListHandlers, detailFormHandlers, practiceView } = {}) {
+  function renderAll({ list, listKey, song: song2, detailFormSong, audioRowsSong, songListHandlers, detailFormHandlers, practiceView } = {}) {
     if (listKey) {
       renderTabs(listKey, !!practiceView);
     }
@@ -12890,7 +12889,7 @@ body.tour-demo-lyric-btns #lyricsHomeBtn.hidden{ display:block; }
       }
     }
     renderDetailForm(detailFormSong !== void 0 ? detailFormSong : song2, detailFormHandlers || {});
-    applyLocalAudioSrc(song2, { rowsSong: detailFormSong !== void 0 ? detailFormSong : song2 });
+    applyLocalAudioSrc(song2, { rowsSong: audioRowsSong !== void 0 ? audioRowsSong : song2 });
     renderPracticeArea(song2);
     syncLyricView(song2 || null);
     syncVideoPlayer(song2 || null);
@@ -13580,6 +13579,8 @@ body.tour-demo-lyric-btns #lyricsHomeBtn.hidden{ display:block; }
       song: song2,
       practiceView: state.practiceView,
       detailFormSong: getFormSong(),
+      // 音檔列要讀「音檔實際寫進去的那首」：既有歌曲編輯中也是真正的歌曲（草稿裡的 audioList 是按「編輯」當下的舊複本），只有全新草稿讀草稿
+      audioRowsSong: editDraft && editDraft.isNew ? editDraft.song : song2,
       songListHandlers: getSongListHandlers(),
       detailFormHandlers: getDetailFormHandlers()
     });
