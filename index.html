@@ -1517,7 +1517,7 @@ body.tour-demo-lyric-btns #lyricsHomeBtn.hidden{ display:block; }
     <div class="px-4 pt-4 pb-3 border-b border-[color:var(--line)] text-center">
       <h1 class="font-serif-jp text-lg font-bold tracking-wide">日文歌練習室</h1>
       <p class="text-xs text-[color:var(--muted)] mt-1">
-        <span class="tabular-nums">V 1.5.5</span>
+        <span class="tabular-nums">V 1.5.6</span>
         <span class="mx-1.5">·</span>
         <span>北極狐、ET、瑪利歐、Takua</span>
       </p>
@@ -6004,6 +6004,7 @@ body.tour-demo-lyric-btns #lyricsHomeBtn.hidden{ display:block; }
     };
     const paintHighlight = () => {
       [...box?.children ?? []].forEach((el3, i) => el3.classList.toggle("hl", i === hl));
+      box?.children[hl]?.scrollIntoView({ block: "nearest" });
     };
     const pick = (text) => {
       close();
@@ -7176,7 +7177,7 @@ body.tour-demo-lyric-btns #lyricsHomeBtn.hidden{ display:block; }
     }
     document.addEventListener("localfilesloaded", () => {
       const song2 = currentGetter();
-      if (song2) applyLocalAudioSrc(song2);
+      if (song2) applyLocalAudioSrc(song2, { keepRows: true });
     });
     if (dropZone) {
       dropZone.addEventListener("click", () => fileInput?.click());
@@ -13776,6 +13777,10 @@ body.tour-demo-lyric-btns #lyricsHomeBtn.hidden{ display:block; }
       const msg = validateTag(tag.category, "\u6A19\u7C64\u7684\u985E\u5225") || validateTag(tag.value, "\u6A19\u7C64\u7684\u5167\u5BB9");
       if (msg) {
         window.alert(msg);
+        return;
+      }
+      if (!String(tag.category ?? "").trim() !== !String(tag.value ?? "").trim()) {
+        window.alert(`\u6A19\u7C64\u300C${String(tag.category || tag.value).trim()}\u300D\u7684\u985E\u5225\u548C\u5167\u5BB9\u90FD\u8981\u586B\uFF1B\u4E0D\u8981\u9019\u500B\u6A19\u7C64\u7684\u8A71\u8ACB\u6309 \xD7 \u522A\u6389\u3002`);
         return;
       }
     }
